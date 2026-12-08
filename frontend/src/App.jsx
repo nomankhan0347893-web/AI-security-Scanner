@@ -1,59 +1,55 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { ShieldCheck, AlertOctagon, Activity, CheckCircle2, XCircle, Clock } from 'lucide-react';
 import TargetForm from './components/TargetForm';
 import LivePipeline from './components/LivePipeline';
 import FindingCard from './components/FindingCard';
 import ReportViewer from './components/ReportViewer';
-import { startScan, getScanStatus, API_BASE_URL } from './api/scanner';
+import { runScanStream } from './api/scanner';
 
 export default function App() {
   const [scanId, setScanId] = useState(null);
   const [scanData, setScanData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const abortControllerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
 
   const handleStartScan = async (url, token) => {
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     try {
       setLoading(true);
       setError(null);
+      setScanId(null);
       setScanData(null);
-      const res = await startScan(url, token);
-      setScanId(res.scan_id);
+
+      await runScanStream(url, token, {
+        signal: controller.signal,
+        onUpdate: (payload) => {
+          if (payload.scan_id) setScanId(payload.scan_id);
+          setScanData(payload);
+          if (payload.status === 'completed' || payload.status === 'failed') {
+            setLoading(false);
+          }
+        },
+      });
     } catch (err) {
-      setError(err.message);
-      setLoading(false);
+      if (err.name !== 'AbortError') {
+        setError(err.message);
+      }
+    } finally {
+      if (abortControllerRef.current === controller) {
+        setLoading(false);
+      }
     }
   };
-
-  useEffect(() => {
-    if (!scanId) return;
-
-    // Connect to Server-Sent Events (SSE) stream
-    const eventSource = new EventSource(`${API_BASE_URL}/api/scan/stream/${scanId}`);
-
-    eventSource.onmessage = async () => {
-      try {
-        const statusData = await getScanStatus(scanId);
-        setScanData(statusData);
-
-        if (statusData.status === 'completed' || statusData.status === 'failed') {
-          eventSource.close();
-          setLoading(false);
-        }
-      } catch (err) {
-        console.error("Error updating scan status", err);
-      }
-    };
-
-    eventSource.onerror = () => {
-      eventSource.close();
-      setLoading(false);
-    };
-
-    return () => {
-      eventSource.close();
-    };
-  }, [scanId]);
 
   const severityCounts = useMemo(() => {
     const counts = { critical: 0, high: 0, medium: 0, low: 0 };
@@ -66,7 +62,7 @@ export default function App() {
   }, [scanData]);
 
   const renderHeaderStatus = () => {
-    if (loading || (scanData && scanData.status === 'running')) {
+    if (loading || scanData?.status === 'in_progress') {
       return (
         <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded text-xs font-medium bg-[#0EA5E9]/10 text-[#38BDF8] border border-[#0EA5E9]/30">
           <Activity className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
