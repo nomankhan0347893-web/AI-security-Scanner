@@ -1,5 +1,6 @@
 import React from 'react';
 import { marked } from 'marked';
+import { FileText, Download } from 'lucide-react';
 
 export default function ReportViewer({ markdown }) {
   if (!markdown) return null;
@@ -21,14 +22,13 @@ export default function ReportViewer({ markdown }) {
     return text;
   };
 
-  // Convert raw Markdown string into pure, clean HTML elements
+  // Convert raw Markdown string into HTML
   const htmlContent = marked.parse(cleanMarkdown(markdown));
 
   const handleDownloadPDF = () => {
-    // Open a dedicated print window with standard desktop dimensions so the browser prints the report itself
     const printWindow = window.open('', '_blank', 'width=900,height=800');
     if (!printWindow) {
-      alert("Please allow popups for this site to generate the PDF.");
+      alert('Please allow popups for this site to generate the PDF.');
       return;
     }
 
@@ -57,14 +57,14 @@ export default function ReportViewer({ markdown }) {
               font-size: 22px;
               color: #0f172a;
               font-weight: 700;
-              border-bottom: 2.5px solid #2563eb;
+              border-bottom: 2px solid #0284c7;
               padding-bottom: 8px;
               margin-top: 0;
               margin-bottom: 16px;
             }
             h2 {
               font-size: 16px;
-              color: #1e3a8a;
+              color: #0c4a6e;
               font-weight: 700;
               border-bottom: 1px solid #cbd5e1;
               padding-bottom: 6px;
@@ -105,11 +105,11 @@ export default function ReportViewer({ markdown }) {
               margin: 10px 0;
             }
             blockquote {
-              border-left: 4px solid #3b82f6;
-              background-color: #eff6ff;
+              border-left: 4px solid #0284c7;
+              background-color: #f0f9ff;
               margin: 12px 0;
               padding: 8px 16px;
-              color: #1e40af;
+              color: #075985;
               border-radius: 0 6px 6px 0;
             }
             hr { border: none; border-top: 1px solid #e2e8f0; margin: 18px 0; }
@@ -134,7 +134,7 @@ export default function ReportViewer({ markdown }) {
               color: #334155;
             }
             tr:nth-child(even) td { background-color: #f8fafc; }
-            a { color: #2563eb; text-decoration: none; }
+            a { color: #0284c7; text-decoration: none; }
           </style>
         </head>
         <body>
@@ -145,55 +145,56 @@ export default function ReportViewer({ markdown }) {
     printWindow.document.close();
     printWindow.focus();
 
-    // Trigger the print / save-as-pdf dialog
     setTimeout(() => {
       printWindow.print();
     }, 400);
   };
 
   return (
-    <div className="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg mt-8 text-slate-200">
-      <div className="flex justify-between items-center border-b border-slate-700 pb-3 mb-5">
-        <h3 className="text-xl font-bold text-white flex items-center gap-2">
-          <svg className="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          Final Security Assessment Report
-        </h3>
+    <section className="surface-card bg-[#11161D] border border-[#242C37] rounded-md p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#242C37] pb-4 mb-5">
+        <div>
+          <h2 className="text-base font-semibold text-[#F0F6FC] flex items-center gap-2">
+            <FileText className="w-4 h-4 text-[#38BDF8]" aria-hidden="true" />
+            <span>Executive Security Report</span>
+          </h2>
+          <p className="text-xs text-[#707D8F] mt-0.5">
+            Formatted assessment summary ready for print or PDF export
+          </p>
+        </div>
+
         <button
+          type="button"
           onClick={handleDownloadPDF}
-          className="bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white px-5 py-2.5 rounded-lg font-semibold text-sm transition-all shadow-md flex items-center gap-2"
+          className="min-h-[36px] bg-[#0284C7] hover:bg-[#0369A1] active:bg-[#075985] text-white px-4 py-2 rounded font-semibold text-xs transition-colors flex items-center gap-2"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          Save as PDF
+          <Download className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Export PDF</span>
         </button>
       </div>
 
-      {/* Styled on-screen HTML report */}
       <div
-        className="prose-report p-6 bg-slate-900 rounded-lg border border-slate-700/60 overflow-x-auto text-slate-300"
+        className="prose-report p-5 bg-[#0D1218] rounded border border-[#242C37] overflow-x-auto text-[#9AA7B8]"
         dangerouslySetInnerHTML={{ __html: htmlContent }}
       />
 
       <style>{`
-        .prose-report h1 { font-size: 1.5rem; font-weight: 700; color: #ffffff; margin: 1.2rem 0 0.8rem; border-bottom: 2px solid #3b82f6; padding-bottom: 0.4rem; }
-        .prose-report h2 { font-size: 1.25rem; font-weight: 600; color: #93c5fd; margin: 1.2rem 0 0.6rem; border-bottom: 1px solid #334155; padding-bottom: 0.3rem; }
-        .prose-report h3 { font-size: 1.05rem; font-weight: 600; color: #e2e8f0; margin: 1rem 0 0.4rem; }
-        .prose-report p { margin: 0.5rem 0; line-height: 1.6; color: #cbd5e1; }
-        .prose-report strong { color: #f8fafc; font-weight: 600; }
-        .prose-report ul, .prose-report ol { margin: 0.5rem 0 0.8rem 1.5rem; padding: 0; }
-        .prose-report li { margin: 0.25rem 0; color: #cbd5e1; }
-        .prose-report code { background-color: #1e293b; color: #38bdf8; padding: 0.15rem 0.4rem; border-radius: 0.25rem; font-size: 0.875rem; border: 1px solid #334155; font-family: monospace; }
-        .prose-report pre { background-color: #0f172a; border: 1px solid #334155; border-radius: 0.375rem; padding: 0.75rem; margin: 0.75rem 0; overflow-x: auto; font-size: 0.85rem; }
-        .prose-report hr { border: none; border-top: 1px solid #334155; margin: 1.25rem 0; }
-        .prose-report table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
-        .prose-report th { background-color: #1e293b; color: #f8fafc; font-weight: 600; text-align: left; padding: 0.6rem 0.75rem; border: 1px solid #334155; }
-        .prose-report td { padding: 0.5rem 0.75rem; border: 1px solid #334155; color: #cbd5e1; }
-        .prose-report tr:nth-child(even) td { background-color: #0f172a; }
-        .prose-report a { color: #60a5fa; text-decoration: underline; }
+        .prose-report h1 { font-size: 1.35rem; font-weight: 700; color: #f0f6fc; margin: 0.75rem 0 0.75rem; border-bottom: 1px solid #333e4d; padding-bottom: 0.5rem; }
+        .prose-report h2 { font-size: 1.1rem; font-weight: 600; color: #e6edf3; margin: 1.25rem 0 0.5rem; border-bottom: 1px solid #242c37; padding-bottom: 0.35rem; }
+        .prose-report h3 { font-size: 0.95rem; font-weight: 600; color: #e6edf3; margin: 1rem 0 0.35rem; }
+        .prose-report p { margin: 0.5rem 0; line-height: 1.6; font-size: 0.875rem; color: #9aa7b8; }
+        .prose-report strong { color: #f0f6fc; font-weight: 600; }
+        .prose-report ul, .prose-report ol { margin: 0.5rem 0 0.75rem 1.25rem; padding: 0; font-size: 0.875rem; }
+        .prose-report li { margin: 0.25rem 0; color: #9aa7b8; }
+        .prose-report code { background-color: #161c24; color: #7dd3fc; padding: 0.125rem 0.375rem; border-radius: 0.25rem; font-size: 0.8rem; border: 1px solid #242c37; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+        .prose-report pre { background-color: #0b0f14; border: 1px solid #242c37; border-radius: 0.375rem; padding: 0.75rem; margin: 0.75rem 0; overflow-x: auto; font-size: 0.8rem; }
+        .prose-report hr { border: none; border-top: 1px solid #242c37; margin: 1.25rem 0; }
+        .prose-report table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+        .prose-report th { background-color: #161c24; color: #f0f6fc; font-weight: 600; text-align: left; padding: 0.5rem 0.75rem; border: 1px solid #242c37; }
+        .prose-report td { padding: 0.5rem 0.75rem; border: 1px solid #242c37; color: #9aa7b8; }
+        .prose-report tr:nth-child(even) td { background-color: #11161d; }
+        .prose-report a { color: #38bdf8; text-decoration: underline; }
       `}</style>
-    </div>
+    </section>
   );
 }
