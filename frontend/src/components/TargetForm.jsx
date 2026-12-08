@@ -2,8 +2,9 @@ import React, { useState, useId } from 'react';
 import { Crosshair, KeyRound, Play, Loader2 } from 'lucide-react';
 
 const PRESET_TARGETS = [
-  { label: 'testphp.vulnweb.com', url: 'http://testphp.vulnweb.com' },
   { label: 'httpbin.org', url: 'https://httpbin.org' },
+  { label: 'ai-security-scanner-three.vercel.app', url: 'https://ai-security-scanner-three.vercel.app' },
+  { label: 'testphp.vulnweb.com', url: 'http://testphp.vulnweb.com' },
   { label: '127.0.0.1:8000', url: 'http://127.0.0.1:8000' },
 ];
 
